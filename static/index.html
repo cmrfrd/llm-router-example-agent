@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research Agent</title>
+    <title>Soup Information Agent</title>
     <style>
         * {
             margin: 0;
@@ -224,29 +224,29 @@
 <body>
     <div class="container">
         <header>
-            <h1>🔍 Research Agent</h1>
-            <p class="subtitle">Powered by GPT Researcher - Get comprehensive research reports in minutes</p>
+            <h1>🍲 Soup Information Agent</h1>
+            <p class="subtitle">Powered by LLM Router - Get comprehensive soup information instantly</p>
         </header>
 
         <div class="search-section">
-            <form id="researchForm">
+            <form id="soupForm">
                 <div class="form-group">
-                    <label for="query">What would you like to research?</label>
+                    <label for="query">What soup would you like to learn about?</label>
                     <input type="text" id="query" name="query"
-                        placeholder="e.g., Latest developments in quantum computing" required>
+                        placeholder="e.g., chicken noodle soup, tomato bisque, minestrone" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="reportType">Report Type</label>
-                    <select id="reportType" name="reportType">
-                        <option value="research_report">Research Report</option>
-                        <option value="resource_report">Resource Report</option>
-                        <option value="outline_report">Outline Report</option>
+                    <label for="infoType">Information Type</label>
+                    <select id="infoType" name="infoType">
+                        <option value="general_info">General Information</option>
+                        <option value="recipe">Recipe</option>
+                        <option value="nutrition">Nutrition Facts</option>
                     </select>
                 </div>
 
                 <div class="button-group">
-                    <button type="submit" class="btn-primary" id="submitBtn">Start Research</button>
+                    <button type="submit" class="btn-primary" id="submitBtn">Get Soup Info</button>
                     <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
                 </div>
             </form>
@@ -256,37 +256,36 @@
 
             <div class="loading" id="loadingSection">
                 <div class="spinner"></div>
-                <p>Researching... This may take a few minutes</p>
+                <p>Getting soup information... This may take a moment</p>
                 <p style="font-size: 14px; color: #7f8c8d; margin-top: 10px;">
-                    GPT Researcher is gathering information from multiple sources...
+                    LLM is generating comprehensive soup information...
                 </p>
             </div>
         </div>
 
         <div class="results-section" id="resultsSection">
-            <h2>Research Report</h2>
-            <div class="report-content" id="reportContent"></div>
+            <h2>Soup Information</h2>
+            <div class="report-content" id="soupContent"></div>
 
             <div class="metadata">
                 <div class="metadata-item">
-                    <strong>Number of Sources:</strong>
-                    <span id="numSources">-</span>
+                    <strong>Soup Type:</strong>
+                    <span id="soupType">-</span>
                 </div>
                 <div class="metadata-item">
-                    <strong>Research Cost:</strong>
-                    <span id="researchCost">-</span>
+                    <strong>Origin:</strong>
+                    <span id="soupOrigin">-</span>
                 </div>
-
-                <div class="sources">
-                    <h3>Sources</h3>
-                    <div id="sourcesList"></div>
+                <div class="metadata-item">
+                    <strong>Difficulty:</strong>
+                    <span id="soupDifficulty">-</span>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        const form = document.getElementById('researchForm');
+        const form = document.getElementById('soupForm');
         const submitBtn = document.getElementById('submitBtn');
         const clearBtn = document.getElementById('clearBtn');
         const loadingSection = document.getElementById('loadingSection');
@@ -294,14 +293,14 @@
         const errorMessage = document.getElementById('errorMessage');
         const warningMessage = document.getElementById('warningMessage');
 
-        // Check API health on load
+        // Check service health on load
         window.addEventListener('load', async () => {
             try {
                 const response = await fetch('/health');
                 const data = await response.json();
 
-                if (!data.api_keys_configured.openai || !data.api_keys_configured.tavily) {
-                    warningMessage.textContent = 'Warning: API keys not configured. Please set OPENAI_API_KEY and TAVILY_API_KEY environment variables.';
+                if (data.status !== 'healthy') {
+                    warningMessage.textContent = 'Warning: Service may not be fully operational.';
                     warningMessage.style.display = 'block';
                 }
             } catch (error) {
@@ -313,7 +312,7 @@
             e.preventDefault();
 
             const query = document.getElementById('query').value;
-            const reportType = document.getElementById('reportType').value;
+            const infoType = document.getElementById('infoType').value;
 
             // Hide previous results and errors
             resultsSection.style.display = 'none';
@@ -325,20 +324,20 @@
             submitBtn.disabled = true;
 
             try {
-                const response = await fetch('/research', {
+                const response = await fetch('/soup-info', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
                         query: query,
-                        report_type: reportType
+                        info_type: infoType
                     })
                 });
 
                 if (!response.ok) {
                     const error = await response.json();
-                    throw new Error(error.detail || 'Research failed');
+                    throw new Error(error.detail || 'Failed to get soup information');
                 }
 
                 const data = await response.json();
@@ -364,32 +363,13 @@
 
         function displayResults(data) {
             // Convert markdown to HTML (basic conversion)
-            const reportHtml = convertMarkdownToHtml(data.report);
-            document.getElementById('reportContent').innerHTML = reportHtml;
+            const soupHtml = convertMarkdownToHtml(data.information);
+            document.getElementById('soupContent').innerHTML = soupHtml;
 
             // Display metadata
-            document.getElementById('numSources').textContent = data.num_sources;
-
-            // Display costs
-            const costText = data.costs ?
-                `$${(data.costs.total_cost || 0).toFixed(4)} (${data.costs.total_tokens || 0} tokens)` :
-                'N/A';
-            document.getElementById('researchCost').textContent = costText;
-
-            // Display sources
-            const sourcesList = document.getElementById('sourcesList');
-            sourcesList.innerHTML = '';
-
-            if (data.sources && data.sources.length > 0) {
-                data.sources.forEach(source => {
-                    const sourceDiv = document.createElement('div');
-                    sourceDiv.className = 'source-item';
-                    sourceDiv.textContent = source;
-                    sourcesList.appendChild(sourceDiv);
-                });
-            } else {
-                sourcesList.innerHTML = '<p style="color: #7f8c8d;">No sources available</p>';
-            }
+            document.getElementById('soupType').textContent = data.soup_type || 'Unknown';
+            document.getElementById('soupOrigin').textContent = data.origin || 'Various';
+            document.getElementById('soupDifficulty').textContent = data.difficulty || 'Medium';
 
             resultsSection.style.display = 'block';
             resultsSection.scrollIntoView({ behavior: 'smooth' });

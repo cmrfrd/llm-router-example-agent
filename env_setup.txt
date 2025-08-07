@@ -1,34 +1,51 @@
 ENVIRONMENT SETUP INSTRUCTIONS
 ==============================
 
-To run this research agent, you need to set up the following environment variables:
+To run this soup information agent, you need to set up the following:
 
-1. OPENAI_API_KEY
-   - Get your API key from: https://platform.openai.com/api-keys
-   - Required for GPT-4 models used by the research agent
+API Key File Setup:
+------------------
+The agent requires an API key file for LLM Router authentication:
+- File location: /etc/llm-router/api-key
+- This file should contain your LLM Router API key
+- The LLM Router URL is built into the runtime environment
 
-2. TAVILY_API_KEY
-   - Get your API key from: https://tavily.com/ 
-   - Sign up for a free account
-   - Required for web search functionality
+Setting Up the API Key File:
+---------------------------
 
-Setting Environment Variables:
------------------------------
+Production Setup:
+----------------
+Create the directory and file:
+sudo mkdir -p /etc/llm-router
+echo "your_api_key_here" | sudo tee /etc/llm-router/api-key
 
-Option 1: Export in terminal (temporary)
-----------------------------------------
-export OPENAI_API_KEY="your_openai_api_key_here"
-export TAVILY_API_KEY="your_tavily_api_key_here"
+Set appropriate permissions:
+sudo chmod 600 /etc/llm-router/api-key
+sudo chown $(whoami):$(whoami) /etc/llm-router/api-key
 
-Option 2: Create a .env file (recommended)
-------------------------------------------
-Create a file named ".env" in the project root with:
+Development Setup:
+-----------------
+If you don't have sudo access, you can modify the server.py to read from a local file:
+1. Create a local api-key file in your project directory
+2. Update the file path in server.py from "/etc/llm-router/api-key" to "./api-key"
 
-OPENAI_API_KEY=your_openai_api_key_here
-TAVILY_API_KEY=your_tavily_api_key_here
+Example:
+echo "your_api_key_here" > api-key
+chmod 600 api-key
 
-Option 3: Set in your shell profile (permanent)
------------------------------------------------
-Add the export commands to your ~/.bashrc or ~/.zshrc file
+Verification:
+------------
+Test your setup by running:
+python server.py
 
-Note: Never commit your .env file or API keys to version control! 
+Then check the health endpoint:
+curl http://localhost:8000/health
+
+This should return service status and confirm your configuration.
+
+Security Notes:
+--------------
+- Never commit API keys to version control
+- Secure the API key file with appropriate permissions (600)
+- The LLM Router URL is automatically configured in the runtime
+- Consider using secrets management in production environments 

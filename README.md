@@ -1,21 +1,21 @@
-# Research Agent Example
+# Soup Information Agent
 
-A simple research agent built with [GPT Researcher](https://github.com/assafelovic/gpt-researcher) that provides comprehensive research reports through an easy-to-use web interface.
+A comprehensive soup information agent powered by LLM Router that provides detailed information about soups from around the world through an easy-to-use web interface.
 
 ## Features
 
-- 🔍 **Automated Research**: Conducts thorough research on any topic using multiple web sources
-- 📝 **Multiple Report Types**: Generate research reports, resource lists, or outlines
+- 🍲 **Comprehensive Soup Knowledge**: Get detailed information about any soup using advanced LLM capabilities
+- 📝 **Multiple Information Types**: Generate general information, detailed recipes, or nutritional facts
 - 🌐 **Web Interface**: Simple, clean HTML interface with no dependencies
-- ⚡ **Fast Results**: Get comprehensive reports in minutes
-- 📊 **Source Tracking**: See all sources used and research costs
-- 🚀 **Easy Setup**: Minimal configuration required
+- ⚡ **Instant Results**: Get comprehensive soup information in seconds
+- 🌍 **Global Coverage**: Information about soups from all cultures and cuisines
+- 🚀 **Easy Setup**: Minimal configuration with LLM Router integration
 
 ## Prerequisites
 
 - Python 3.11 or later
-- OpenAI API key
-- Tavily API key (for web search)
+- LLM Router setup with API key file at `/etc/llm-router/api-key`
+- LLM Router URL is built into the runtime environment
 
 ## Quick Start
 
@@ -24,29 +24,28 @@ A simple research agent built with [GPT Researcher](https://github.com/assafelov
 ```bash
 # Clone the repository
 git clone <your-repo-url>
-cd research-agent-example
+cd llm-router-agent-example
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Set Up API Keys
+### 2. Set Up LLM Router
 
-You need two API keys:
+Configure your LLM Router API key:
 
-1. **OpenAI API Key**: Get from [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
-2. **Tavily API Key**: Get from [https://tavily.com/](https://tavily.com/) (free tier available)
+1. **API Key File**: Ensure your API key is available at `/etc/llm-router/api-key`
+2. **LLM Router URL**: Built into the runtime environment (no configuration needed)
 
-Set them as environment variables:
+Set up the API key file:
 
 ```bash
-# Option 1: Export in terminal
-export OPENAI_API_KEY="your_openai_api_key_here"
-export TAVILY_API_KEY="your_tavily_api_key_here"
+# Create API key file
+sudo mkdir -p /etc/llm-router
+echo "your_api_key_here" | sudo tee /etc/llm-router/api-key
 
-# Option 2: Create a .env file
-echo "OPENAI_API_KEY=your_openai_api_key_here" >> .env
-echo "TAVILY_API_KEY=your_tavily_api_key_here" >> .env
+# Set appropriate permissions
+sudo chmod 600 /etc/llm-router/api-key
 ```
 
 ### 3. Run the Server
@@ -60,88 +59,98 @@ The server will start at `http://localhost:8000`
 ## Usage
 
 1. Open your browser and go to `http://localhost:8000`
-2. Enter your research query (e.g., "Latest developments in quantum computing")
-3. Select the report type:
-   - **Research Report**: Comprehensive analysis with citations
-   - **Resource Report**: List of relevant resources and links
-   - **Outline Report**: Structured outline for the topic
-4. Click "Start Research" and wait for results
+2. Enter your soup query (e.g., "chicken noodle soup", "French onion soup", "miso soup")
+3. Select the information type:
+   - **General Information**: Comprehensive overview, history, and cultural significance
+   - **Recipe**: Detailed ingredients list and step-by-step cooking instructions
+   - **Nutrition Facts**: Nutritional information, health benefits, and dietary considerations
+4. Click "Get Soup Info" and get instant results
 
 ## Project Structure
 
 ```
-research-agent-example/
+llm-router-agent-example/
 ├── server.py              # FastAPI backend server
 ├── static/
 │   └── index.html        # Web interface
 ├── requirements.txt      # Python dependencies
-├── env_setup.txt        # Environment setup guide
+├── agent_description.md  # Agent documentation
+├── deployment_config.yaml # Deployment configuration
 └── README.md            # This file
 ```
 
 ## API Endpoints
 
 - `GET /` - Serves the web interface
-- `POST /research` - Conducts research and returns report
-- `GET /health` - Health check and API key status
+- `POST /soup-info` - Gets comprehensive soup information
+- `GET /health` - Health check and service status
 
-### Research Endpoint
+### Soup Information Endpoint
 
 ```bash
-curl -X POST "http://localhost:8000/research" \
+curl -X POST "http://localhost:8000/soup-info" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "What are the latest AI trends?",
-    "report_type": "research_report"
+    "query": "chicken noodle soup",
+    "info_type": "recipe"
   }'
 ```
 
 Response:
 ```json
 {
-  "report": "# Research Report\n\n...",
-  "sources": ["https://...", "https://..."],
-  "costs": {
-    "total_cost": 0.1234,
-    "total_tokens": 5678
-  },
-  "num_sources": 15
+  "information": "# Chicken Noodle Soup Recipe\n\n## Ingredients:\n- 1 whole chicken...",
+  "soup_type": "Chicken Noodle Soup",
+  "origin": "American/European",
+  "difficulty": "Easy"
 }
 ```
 
 ## Configuration
 
-The research agent uses GPT-4 models by default. Average research:
-- Takes ~3 minutes to complete
-- Costs ~$0.10 per research task
-- Analyzes 20+ web sources
+The soup information agent uses GPT-4o models via LLM Router. Typical requests:
+- Complete in seconds
+- Cost depends on your LLM Router pricing
+- Generate comprehensive, accurate soup information
 
 ## Troubleshooting
 
-### "API keys not configured" warning
-- Ensure both `OPENAI_API_KEY` and `TAVILY_API_KEY` are set
-- Check the `/health` endpoint to verify configuration
+### "Service may not be fully operational" warning
+- Verify API key file exists at `/etc/llm-router/api-key`
+- Check the `/health` endpoint to verify service status
+- Ensure API key file has correct permissions (600)
 
-### Research takes too long
-- Complex topics may take 3-5 minutes
-- The agent is gathering information from multiple sources
+### LLM client creation fails
+- Check API key file permissions and content
+- Verify the API key file is readable by the application
+- Ensure the LLM Router runtime environment is properly configured
 
-### Empty or short reports
-- Ensure your query is specific enough
-- Try using "Research Report" type for comprehensive results
+### Empty or generic responses
+- Try more specific soup names (e.g., "Italian minestrone" vs "soup")
+- Different information types may provide varying detail levels
+- Check LLM Router logs for any processing issues
 
 ## Security Notes
 
 - Never commit API keys to version control
-- Add `.env` to your `.gitignore` file
-- Use environment variables or secure key management in production
+- Secure the `/etc/llm-router/api-key` file with appropriate permissions (600)
+- The LLM Router URL is built into the runtime for security
+- Consider using secrets management in production environments
 
 ## Learn More
 
-- [GPT Researcher Documentation](https://docs.gptr.dev/)
-- [GPT Researcher GitHub](https://github.com/assafelovic/gpt-researcher)
 - [OpenAI API Documentation](https://platform.openai.com/docs)
-- [Tavily API Documentation](https://docs.tavily.com/)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [LLM Router Setup Guide](https://your-llm-router-docs.com/)
+
+## Example Queries
+
+Try these soup queries to explore the agent's capabilities:
+
+- **Classic Soups**: "chicken noodle soup", "tomato soup", "clam chowder"
+- **International**: "pho", "borscht", "gazpacho", "miso soup"
+- **Regional Specialties**: "New England clam chowder", "Italian wedding soup", "French onion soup"
+- **Dietary Specific**: "vegan mushroom soup", "keto broccoli soup", "gluten-free chicken soup"
 
 ## License
 
